@@ -150,6 +150,10 @@ Panel {
     active: root.opened
   }
 
+  MediaService {
+    id: media
+  }
+
   readonly property var forecastDisplay: {
     var days = weather.forecast || []
     var out = []
@@ -244,6 +248,14 @@ Panel {
           ram: system.ram
           disk: system.disk
 
+          mediaAvailable: media.available
+          mediaTitle: media.title
+          mediaArtist: media.artist
+          mediaArtUrl: media.artUrl
+          mediaPlaying: media.playing
+          mediaCanPrevious: media.canPrevious
+          mediaCanNext: media.canNext
+
           locationEditing: root.editingLocation
           locationSaving: weather.saving
           locationSuggestions: weather.suggestions
@@ -261,6 +273,9 @@ Panel {
           onLocationCommitRequested: function(text, suggestionIndex) { root.commitLocation(text, suggestionIndex) }
           onLocationCancelRequested: root.closeLocationEditor()
           onLocationClearRequested: root.clearLocation()
+          onMediaPreviousRequested: media.previous()
+          onMediaToggleRequested: media.toggle()
+          onMediaNextRequested: media.next()
         }
       }
     }
