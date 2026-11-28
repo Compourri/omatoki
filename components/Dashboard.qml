@@ -39,6 +39,12 @@ ColumnLayout {
   property var weatherForecast: []
   property string weatherStatus: ""
 
+  // Weather location editor
+  property bool locationEditing: false
+  property bool locationSaving: false
+  property var locationSuggestions: []
+  property string locationInitialText: ""
+
   // Media
   property bool mediaAvailable: false
   property string mediaTitle: ""
@@ -62,6 +68,10 @@ ColumnLayout {
   signal toggleWeekStart()
   signal lifeEditRequested()
   signal editLocationRequested()
+  signal locationQueryChanged(string query)
+  signal locationCommitRequested(string text, int suggestionIndex)
+  signal locationCancelRequested()
+  signal locationClearRequested()
   signal mediaPreviousRequested()
   signal mediaToggleRequested()
   signal mediaNextRequested()
@@ -115,7 +125,15 @@ ColumnLayout {
     status: root.weatherStatus
     foreground: root.foreground
     fontFamily: root.fontFamily
+    editing: root.locationEditing
+    saving: root.locationSaving
+    suggestions: root.locationSuggestions
+    initialText: root.locationInitialText
     onEditLocationRequested: root.editLocationRequested()
+    onLocationQueryChanged: function(query) { root.locationQueryChanged(query) }
+    onLocationCommitRequested: function(text, suggestionIndex) { root.locationCommitRequested(text, suggestionIndex) }
+    onLocationCancelRequested: root.locationCancelRequested()
+    onLocationClearRequested: root.locationClearRequested()
   }
 
   Media {

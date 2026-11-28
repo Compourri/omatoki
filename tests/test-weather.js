@@ -54,6 +54,7 @@ test("normalization returns current data and exactly four future days", () => {
   assert.equal(normalized.current.wind, "10 km/h")
   assert.equal(normalized.current.humidity, "95%")
   assert.notEqual(normalized.current.icon, "")
+  assert.equal(normalized.current.condition, "Overcast")
   assert.equal(normalized.forecast.length, 4)
   assert.equal(normalized.forecast[0].date, "2026-11-28")
   assert.equal(normalized.forecast[0].max, "20°")
@@ -92,4 +93,15 @@ test("WMO codes map to non-empty glyphs", () => {
     assert.notEqual(Weather.iconForOpenMeteoCode(code, false), "")
   }
   assert.notEqual(Weather.iconForOpenMeteoCode(0, true), Weather.iconForOpenMeteoCode(0, false))
+})
+
+test("WMO codes map to readable condition labels", () => {
+  assert.equal(Weather.conditionForCode(0), "Clear sky")
+  assert.equal(Weather.conditionForCode(2), "Partly cloudy")
+  assert.equal(Weather.conditionForCode(3), "Overcast")
+  assert.equal(Weather.conditionForCode(45), "Fog")
+  assert.equal(Weather.conditionForCode(61), "Light rain")
+  assert.equal(Weather.conditionForCode(75), "Snow")
+  assert.equal(Weather.conditionForCode(95), "Thunderstorm")
+  assert.equal(Weather.conditionForCode(999), "Cloudy")
 })

@@ -4,7 +4,9 @@ import Quickshell
 import qs.Commons
 import qs.Commons as Commons
 import qs.Ui
+import "components"
 import "models/CalendarModel.js" as CalendarModel
+import "services"
 import "styles"
 
 // Omatoki dashboard.
@@ -36,7 +38,7 @@ Panel {
   readonly property string barFormat: String(setting("format", "dddd HH:mm"))
   readonly property string heroTimeFormat: CalendarModel.timeFormatForBar(barFormat)
   readonly property bool clockHasSeconds: CalendarModel.clockNeedsSeconds(heroTimeFormat)
-  readonly property string timeText: today.toLocaleTimeString(formatLocale, heroTimeFormat)
+  readonly property string timeText: now.toLocaleTimeString(formatLocale, heroTimeFormat)
   readonly property string weekdayText: formatLocale.dayName(today.getDay(), Locale.LongFormat)
   readonly property string dateText: today.toLocaleDateString(formatLocale, "d MMMM yyyy")
   readonly property string weekText: "W" + CalendarModel.isoWeekLiteral(today.getFullYear(), today.getMonth(), today.getDate())
@@ -134,6 +136,33 @@ Panel {
   readonly property color contentForeground: bar ? bar.foreground : Commons.Color.foreground
   readonly property string contentFontFamily: bar ? bar.fontFamily : Style.font.family
 
+  // ------------------------------------------------------------ weather state
+  WeatherService {
+    id: weather
+    active: root.opened
+    unitSetting: String(root.setting("unit", ""))
+    refreshMinutes: Math.max(1, parseInt(root.setting("refreshMinutes", 15), 10) || 15)
+    todayKey: root.todayKey
+  }
+
+  readonly property var forecastDisplay: {
+    var days = weather.forecast || []
+    var out = []
+    for (var i = 0; i < days.length; i++) {
+      var date = new Date(days[i].date + "T12:00:00")
+      out.push({
+        label: String(formatLocale.dayName(date.getDay(), Locale.ShortFormat)).toUpperCase(),
+        icon: days[i].icon,
+        max: days[i].max,
+        min: days[i].min
+      })
+    }
+    return out
+  }
+
+  property bool editingLocation: false
+  property string locationEditText: ""
+
   KeyboardPanel {
     id: panel
 
@@ -150,6 +179,7 @@ Panel {
     PanelKeyCatcher {
       id: keyCatcher
       anchors.fill: parent
+      blocked: root.editingLocation
 
       onMoveRequested: function(dx, dy) {
         if (dx !== 0) root.moveMonth(dx)
@@ -194,6 +224,22 @@ Panel {
           weekdayLabels: root.weekdayLabels
           weeks: root.weeks
 
+          weatherLocation: weather.locationName !== "" ? weather.locationName : (weather.autoLocation ? "AUTO" : "")
+          weatherCondition: weather.current ? weather.current.condition : ""
+          weatherTemperature: weather.current ? weather.current.temperature : ""
+          weatherUnit: weather.normalized ? weather.normalized.unit : "°C"
+          weatherFeelsLike: weather.current ? weather.current.feelsLike : ""
+          weatherWind: weather.current ? weather.current.wind : ""
+          weatherHumidity: weather.current ? weather.current.humidity : ""
+          weatherIcon: weather.current ? weather.current.icon : ""
+          weatherForecast: root.forecastDisplay
+          weatherStatus: weather.status
+
+          locationEditing: root.editingLocation
+          locationSaving: weather.saving
+          locationSuggestions: weather.suggestions
+          locationInitialText: root.locationEditText
+
           foreground: root.contentForeground
           fontFamily: root.contentFontFamily
 
@@ -201,6 +247,11 @@ Panel {
           onNextMonth: root.moveMonth(1)
           onToggleWeekStart: root.toggleWeekStart()
           onLifeEditRequested: root.openLifeEditor()
+          onEditLocationRequested: root.openLocationEditor()
+          onLocationQueryChanged: function(query) { weather.queueGeocode(query) }
+          onLocationCommitRequested: function(text, suggestionIndex) { root.commitLocation(text, suggestionIndex) }
+          onLocationCancelRequested: root.closeLocationEditor()
+          onLocationClearRequested: root.clearLocation()
         }
       }
     }
@@ -208,4 +259,39 @@ Panel {
 
   // Placeholder until the progress editor lands with the settings stage.
   function openLifeEditor() {}
+
+  // ------------------------------------------------------- location editing
+  function openLocationEditor() {
+    weather.clearSuggestions()
+    root.locationEditText = weather.configuredLocation.name !== ""
+      ? weather.configuredLocation.name
+      : weather.locationName
+    root.editingLocation = true
+  }
+
+  function closeLocationEditor() {
+    if (!root.editingLocation) return
+    root.editingLocation = false
+    weather.clearSuggestions()
+    Qt.callLater(function() {
+      if (keyCatcher) keyCatcher.forceActiveFocus()
+    })
+  }
+
+  function commitLocation(text, suggestionIndex) {
+    var list = weather.suggestions || []
+    var picked = list[suggestionIndex] || list[0]
+    if (picked) {
+      weather.saveLocation(picked.name, picked.latitude, picked.longitude)
+    } else {
+      var name = String(text === undefined || text === null ? "" : text).replace(/^\s+|\s+$/g, "")
+      weather.saveLocation(name, null, null)
+    }
+    root.closeLocationEditor()
+  }
+
+  function clearLocation() {
+    weather.saveLocation("", null, null)
+    root.closeLocationEditor()
+  }
 }

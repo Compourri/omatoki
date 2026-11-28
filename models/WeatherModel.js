@@ -218,6 +218,30 @@ function iconForOpenMeteoCode(code, night) {
   return iconForCode(119, night)
 }
 
+// Short English description for a WMO weather code. Kept here rather than in
+// the QML so it can be tested and reused by the bar icon.
+function conditionForCode(code) {
+  var value = parseInt(String(code === undefined || code === null ? "0" : code), 10)
+  if (value === 0) return "Clear sky"
+  if (value === 1) return "Mainly clear"
+  if (value === 2) return "Partly cloudy"
+  if (value === 3) return "Overcast"
+  if (value === 45 || value === 48) return "Fog"
+  if (value === 51 || value === 53 || value === 55) return "Drizzle"
+  if (value === 56 || value === 57) return "Freezing drizzle"
+  if (value === 61 || value === 80) return "Light rain"
+  if (value === 63 || value === 81) return "Rain"
+  if (value === 65 || value === 82) return "Heavy rain"
+  if (value === 66 || value === 67) return "Freezing rain"
+  if (value === 71 || value === 85) return "Light snow"
+  if (value === 73 || value === 75 || value === 86) return "Snow"
+  if (value === 77) return "Snow grains"
+  if (value === 95) return "Thunderstorm"
+  if (value === 96 || value === 99) return "Thunderstorm with hail"
+  return "Cloudy"
+}
+
+
 function isFutureForecastDate(dateString, todayString) {
   if (!dateString) return false
   var today = String(todayString || "").slice(0, 10)
@@ -274,6 +298,7 @@ function normalizeForecast(report, todayKey, imperial) {
       wind: (imperial ? rawCurrent.windMph + " mph" : rawCurrent.windKmph + " km/h"),
       humidity: rawCurrent.humidity === "" ? "" : rawCurrent.humidity + "%",
       icon: iconForOpenMeteoCode(rawCurrent.code, Number(rawCurrent.isDay) === 0),
+      condition: conditionForCode(rawCurrent.code),
       code: rawCurrent.code
     }
   }
@@ -287,6 +312,7 @@ function normalizeForecast(report, todayKey, imperial) {
       max: (imperial ? day.maxtempF : day.maxtempC) + "°",
       min: (imperial ? day.mintempF : day.mintempC) + "°",
       icon: iconForOpenMeteoCode(day.code, false),
+      condition: conditionForCode(day.code),
       code: day.code
     })
   }
@@ -314,6 +340,7 @@ if (typeof module !== "undefined" && module.exports) {
     shouldUseImperial: shouldUseImperial,
     iconForCode: iconForCode,
     iconForOpenMeteoCode: iconForOpenMeteoCode,
+    conditionForCode: conditionForCode,
     isFutureForecastDate: isFutureForecastDate,
     openMeteoForecastDays: openMeteoForecastDays,
     openMeteoCurrentCondition: openMeteoCurrentCondition,
