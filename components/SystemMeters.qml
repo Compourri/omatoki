@@ -17,6 +17,7 @@ RowLayout {
 
   spacing: Theme.sectionGap
 
+
   readonly property var meters: [
     { label: "CPU", icon: "󰻠", value: root.cpu },
     { label: "RAM", icon: "󰘚", value: root.ram },
@@ -63,6 +64,7 @@ RowLayout {
       Rectangle {
         Layout.fillWidth: true
         Layout.preferredHeight: Style.space(5)
+        implicitHeight: Style.space(5)
         radius: Theme.radius > 0 ? height / 2 : 0
         color: Theme.track(root.foreground)
 

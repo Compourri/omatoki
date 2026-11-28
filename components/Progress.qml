@@ -44,6 +44,7 @@ ColumnLayout {
     Rectangle {
       Layout.fillWidth: true
       Layout.preferredHeight: Style.space(6)
+      implicitHeight: Style.space(6)
       Layout.alignment: Qt.AlignVCenter
       radius: Theme.radius > 0 ? height / 2 : 0
       color: Theme.track(row.foreground)

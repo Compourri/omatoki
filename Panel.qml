@@ -145,6 +145,11 @@ Panel {
     todayKey: root.todayKey
   }
 
+  SystemService {
+    id: system
+    active: root.opened
+  }
+
   readonly property var forecastDisplay: {
     var days = weather.forecast || []
     var out = []
@@ -234,6 +239,10 @@ Panel {
           weatherIcon: weather.current ? weather.current.icon : ""
           weatherForecast: root.forecastDisplay
           weatherStatus: weather.status
+
+          cpu: system.cpu
+          ram: system.ram
+          disk: system.disk
 
           locationEditing: root.editingLocation
           locationSaving: weather.saving

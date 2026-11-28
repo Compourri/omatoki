@@ -129,6 +129,7 @@ ColumnLayout {
           Layout.fillWidth: true
           Layout.preferredHeight: Theme.dayCellHeight
           Layout.minimumHeight: Theme.dayCellHeight
+          implicitHeight: Theme.dayCellHeight
           radius: Theme.radius
 
           color: modelData.today ? Theme.alpha(root.foreground, 0.14) : "transparent"

@@ -29,6 +29,8 @@ RowLayout {
   Rectangle {
     Layout.preferredWidth: Style.space(60)
     Layout.preferredHeight: Style.space(60)
+    implicitWidth: Style.space(60)
+    implicitHeight: Style.space(60)
     radius: Theme.radius
     color: Theme.surface(root.foreground)
     clip: true

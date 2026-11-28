@@ -117,6 +117,7 @@ ColumnLayout {
         required property int index
         Layout.fillWidth: true
         Layout.preferredHeight: Style.space(26)
+        implicitHeight: Style.space(26)
         radius: Theme.radius
         color: index === root.activeSuggestion ? Theme.alpha(root.foreground, 0.10) : "transparent"
 
