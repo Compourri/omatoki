@@ -36,18 +36,19 @@ RowLayout {
     clip: true
 
     Image {
+      id: artwork
       anchors.fill: parent
       anchors.margins: Style.space(2)
       fillMode: Image.PreserveAspectCrop
       source: root.artUrl
-      visible: root.artUrl !== ""
+      visible: root.artUrl !== "" && status !== Image.Error
       asynchronous: true
       cache: true
     }
 
     Text {
       anchors.centerIn: parent
-      visible: root.artUrl === ""
+      visible: root.artUrl === "" || artwork.status === Image.Error
       text: "󰝚"
       color: Theme.dim(root.foreground, 0.6)
       font.family: root.fontFamily

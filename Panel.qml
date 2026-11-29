@@ -69,6 +69,8 @@ Panel {
       root.scheduleTick()
     } else {
       ticker.running = false
+      root.editingLocation = false
+      root.editingLife = false
     }
   }
 
@@ -290,6 +292,7 @@ Panel {
 
   // ---------------------------------------------------------- life progress
   function openLifeEditor() {
+    if (root.editingLocation) root.closeLocationEditor()
     root.editingLife = true
   }
 
@@ -317,6 +320,7 @@ Panel {
 
   // ------------------------------------------------------- location editing
   function openLocationEditor() {
+    if (root.editingLife) root.closeLifeEditor()
     weather.clearSuggestions()
     root.locationEditText = weather.configuredLocation.name !== ""
       ? weather.configuredLocation.name
