@@ -17,6 +17,8 @@ RowLayout {
   property color foreground: Commons.Color.foreground
   property string fontFamily: Style.font.family
 
+  signal toggleWeekStart()
+
   spacing: Theme.sectionGap
 
   readonly property int heroSize: Math.round(Style.font.displayLarge * 2.1)
@@ -72,6 +74,9 @@ RowLayout {
       font.family: root.fontFamily
       font.pixelSize: Style.font.caption
       font.letterSpacing: 1
+
+      HoverHandler { cursorShape: Qt.PointingHandCursor }
+      TapHandler { onTapped: root.toggleWeekStart() }
     }
   }
 }

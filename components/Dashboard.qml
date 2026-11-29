@@ -21,6 +21,9 @@ ColumnLayout {
   property int yearPercent: 0
   property bool showLife: false
   property int lifePercent: 0
+  property int birthYear: 0
+  property int lifeExpectancy: 90
+  property bool lifeEditing: false
 
   // Calendar
   property string monthTitle: ""
@@ -67,6 +70,9 @@ ColumnLayout {
   signal nextMonth()
   signal toggleWeekStart()
   signal lifeEditRequested()
+  signal lifeCommitRequested(string birthText, string expectancyText)
+  signal lifeCancelRequested()
+  signal lifeClearRequested()
   signal editLocationRequested()
   signal locationQueryChanged(string query)
   signal locationCommitRequested(string text, int suggestionIndex)
@@ -86,6 +92,7 @@ ColumnLayout {
     weekText: root.weekText
     foreground: root.foreground
     fontFamily: root.fontFamily
+    onToggleWeekStart: root.toggleWeekStart()
   }
 
   Progress {
@@ -94,9 +101,15 @@ ColumnLayout {
     yearPercent: root.yearPercent
     showLife: root.showLife
     lifePercent: root.lifePercent
+    birthYear: root.birthYear
+    lifeExpectancy: root.lifeExpectancy
+    editingLife: root.lifeEditing
     foreground: root.foreground
     fontFamily: root.fontFamily
     onLifeEditRequested: root.lifeEditRequested()
+    onLifeCommitRequested: function(birthText, expectancyText) { root.lifeCommitRequested(birthText, expectancyText) }
+    onLifeCancelRequested: root.lifeCancelRequested()
+    onLifeClearRequested: root.lifeClearRequested()
   }
 
   Calendar {

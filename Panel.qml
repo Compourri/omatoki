@@ -13,7 +13,7 @@ import "styles"
 //
 // Composition root only: it owns the clock, month navigation, persisted
 // settings and the panel lifecycle, and hands plain data to Dashboard.
-// Services (weather, MPRIS, system polling) attach in later stages.
+// Services own weather, MPRIS and system side effects.
 Panel {
   id: root
 
@@ -171,6 +171,7 @@ Panel {
 
   property bool editingLocation: false
   property string locationEditText: ""
+  property bool editingLife: false
 
   KeyboardPanel {
     id: panel
@@ -188,7 +189,7 @@ Panel {
     PanelKeyCatcher {
       id: keyCatcher
       anchors.fill: parent
-      blocked: root.editingLocation
+      blocked: root.editingLocation || root.editingLife
 
       onMoveRequested: function(dx, dy) {
         if (dx !== 0) root.moveMonth(dx)
@@ -228,6 +229,9 @@ Panel {
           yearPercent: root.yearPercent
           showLife: root.showLife
           lifePercent: root.lifePercent
+          birthYear: root.birthYear
+          lifeExpectancy: root.lifeExpectancy
+          lifeEditing: root.editingLife
 
           monthTitle: root.monthTitle
           weekdayLabels: root.weekdayLabels
@@ -268,6 +272,9 @@ Panel {
           onNextMonth: root.moveMonth(1)
           onToggleWeekStart: root.toggleWeekStart()
           onLifeEditRequested: root.openLifeEditor()
+          onLifeCommitRequested: function(birthText, expectancyText) { root.commitLife(birthText, expectancyText) }
+          onLifeCancelRequested: root.closeLifeEditor()
+          onLifeClearRequested: root.clearLife()
           onEditLocationRequested: root.openLocationEditor()
           onLocationQueryChanged: function(query) { weather.queueGeocode(query) }
           onLocationCommitRequested: function(text, suggestionIndex) { root.commitLocation(text, suggestionIndex) }
@@ -281,8 +288,32 @@ Panel {
     }
   }
 
-  // Placeholder until the progress editor lands with the settings stage.
-  function openLifeEditor() {}
+  // ---------------------------------------------------------- life progress
+  function openLifeEditor() {
+    root.editingLife = true
+  }
+
+  function closeLifeEditor() {
+    if (!root.editingLife) return
+    root.editingLife = false
+    Qt.callLater(function() {
+      if (keyCatcher) keyCatcher.forceActiveFocus()
+    })
+  }
+
+  function commitLife(birthText, expectancyText) {
+    var birth = CalendarModel.parseBirthYear(birthText, root.today.getFullYear())
+    var expectancy = CalendarModel.parseLifeExpectancy(expectancyText)
+    if (birth !== root.birthYear || expectancy !== root.lifeExpectancy) {
+      root.persistSettings({ birthYear: birth, lifeExpectancy: expectancy })
+    }
+    root.closeLifeEditor()
+  }
+
+  function clearLife() {
+    if (root.birthYear <= 0) return
+    root.persistSettings({ birthYear: 0 })
+  }
 
   // ------------------------------------------------------- location editing
   function openLocationEditor() {
