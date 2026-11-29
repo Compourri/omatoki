@@ -112,6 +112,7 @@ Panel {
     }
     for (var changed in values) entry[changed] = values[changed]
     root.settings = entry
+    if (root.hostWidget && "settings" in root.hostWidget) root.hostWidget.settings = entry
     if (root.bar && root.bar.shell && typeof root.bar.shell.updateEntryInline === "function") {
       root.bar.shell.updateEntryInline(root.moduleName, entry)
     }

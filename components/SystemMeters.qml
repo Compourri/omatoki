@@ -17,7 +17,6 @@ RowLayout {
 
   spacing: Theme.sectionGap
 
-
   readonly property var meters: [
     { label: "CPU", icon: "󰻠", value: root.cpu },
     { label: "RAM", icon: "󰘚", value: root.ram },

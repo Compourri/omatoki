@@ -233,6 +233,7 @@ Item {
       onStreamFinished: {
         var raw = String(text || "").trim()
         if (raw === "") {
+          root.error = "Weather unavailable"
           root.scheduleRetry()
           return
         }
@@ -244,6 +245,7 @@ Item {
           root.retries = 0
           root.error = root.normalized.current ? "" : "Weather unavailable"
         } catch (error) {
+          root.error = "Weather unavailable"
           root.scheduleRetry()
         }
       }
