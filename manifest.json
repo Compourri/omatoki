@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "id": "io.github.compourri.omatoki",
   "name": "Omatoki",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "author": "Compourri",
   "license": "MIT",
   "description": "Clock, calendar, weather, media player, and system monitors in one gorgeous dashboard panel.",
@@ -28,7 +28,7 @@
   },
   "barWidget": {
     "displayName": "Omatoki",
-    "description": "Clock, calendar & weather \u2014 hero time + month grid + forecast",
+    "description": "Clock, calendar, weather, media & system monitors in one dashboard",
     "category": "Time",
     "allowMultiple": false,
     "defaultSection": "center",

@@ -1,0 +1,41 @@
+{
+  "latitude": -37.81,
+  "longitude": 144.96,
+  "generationtime_ms": 0.5,
+  "utc_offset_seconds": 39600,
+  "timezone": "Australia/Melbourne",
+  "timezone_abbreviation": "AEDT",
+  "elevation": 31.0,
+  "current_units": {
+    "time": "iso8601",
+    "interval": "seconds",
+    "temperature_2m": "°C",
+    "apparent_temperature": "°C",
+    "relative_humidity_2m": "%",
+    "wind_speed_10m": "km/h",
+    "weather_code": "wmo code",
+    "is_day": ""
+  },
+  "current": {
+    "time": "2026-11-27T14:30",
+    "interval": 900,
+    "temperature_2m": 13.2,
+    "apparent_temperature": 12.4,
+    "relative_humidity_2m": 95,
+    "wind_speed_10m": 10.4,
+    "weather_code": 3,
+    "is_day": 1
+  },
+  "daily_units": {
+    "time": "iso8601",
+    "weather_code": "wmo code",
+    "temperature_2m_max": "°C",
+    "temperature_2m_min": "°C"
+  },
+  "daily": {
+    "time": ["2026-11-27", "2026-11-28", "2026-11-29", "2026-11-30", "2026-12-01"],
+    "weather_code": [3, 2, 61, 0, 71],
+    "temperature_2m_max": [18.1, 19.5, 20.2, 17.4, 16.0],
+    "temperature_2m_min": [8.2, 9.0, 10.1, 7.5, 6.0]
+  }
+}

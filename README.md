@@ -1,8 +1,8 @@
 # Omatoki — おまとき
 
-Clock, calendar, and weather in one Omarchy panel.
+Clock, calendar, weather, media, and system monitors in one Omarchy panel.
 
-Omatoki shows the time, date, month grid, and forecast together. You get a large clock, year and life progress, a full month view, and current conditions with a 3-day forecast. It replaces the default clock and keeps everything that clock does.
+Omatoki shows the time, date, month grid, forecast, now-playing media, and CPU/RAM/disk usage together. You get a large clock, year and life progress, a full month view, current conditions with a four-day forecast, transport controls, and live system meters. It replaces the default clock and keeps everything that clock does.
 
 ![Omatoki preview](preview.png)
 
@@ -19,7 +19,8 @@ Manual install:
 
 ```sh
 mkdir -p ~/.config/omarchy/plugins/io.github.compourri.omatoki
-cp -r BarWidget.qml Panel.qml Model.js manifest.json ~/.config/omarchy/plugins/io.github.compourri.omatoki/
+cp -r BarWidget.qml Panel.qml manifest.json components models services styles \
+  ~/.config/omarchy/plugins/io.github.compourri.omatoki/
 quickshell ipc -p /usr/share/omarchy/shell call shell rescanPlugins
 omarchy plugin enable io.github.compourri.omatoki
 ```
@@ -30,9 +31,9 @@ omarchy plugin enable io.github.compourri.omatoki
 * Right-click the clock to cycle the bar format. Omatoki writes your choice to `shell.json`.
 * Middle-click the clock to open the timezone picker.
 * Press `W` or click the `W` header to switch the week start between Monday and Sunday.
-* Press `[` and `]` or scroll to change month. Press `{` and `}` to change year. Press `T` to return to today.
+* Press `[` and `]` to change month. Press `{` and `}` to change year. Press `T` to return to today.
 * Double-click the year bar to set your birth year and life expectancy. The life bar appears after you set a year. Double-click it to clear.
-* Click the location name to search for a city. Press Enter to save, Up and Down to pick a suggestion, and `×` to clear and return to automatic detection.
+* Click the location name to search for a city. Press Enter to save, Up and Down to pick a suggestion, and the clear button to return to automatic detection.
 
 ## Configure
 
@@ -50,7 +51,7 @@ Edit the entry in `~/.config/omarchy/shell.json`:
 }
 ```
 
-Omatoki stores the weather location in `~/.local/state/omarchy/settings/weather.json` and shares it with `omarchy.weather`. If you clear the location, it detects your city from your IP address and falls back to `wttr.in` and `open-meteo` for data.
+Omatoki stores the weather location in `~/.local/state/omarchy/settings/weather.json` and shares it with `omarchy.weather`. If you clear the location, it detects your city from your IP address through `geo.omarchy.org`; forecast data comes from Open-Meteo and is only fetched while the panel is open.
 
 ## Remove
 
@@ -64,7 +65,8 @@ The built-in clock returns automatically.
 
 * Calendar and life progress logic from `omarchy.clock`
 * Weather and geocoding logic from `omarchy.weather`
-* Panel layout based on the default clock and weather panels
+* Media selection inspired by `omarchy.media`
+* Panel layout built on Omarchy's panel kit
 
 ## License
 

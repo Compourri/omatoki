@@ -1,0 +1,3 @@
+Filesystem     1024-blocks      Used Available Capacity Mounted on
+/dev/nvme0n1p2   976630160 586978096 340659608      63% /
+tmpfs              16384000         0  16384000       0% /dev/shm

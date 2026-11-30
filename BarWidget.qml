@@ -3,7 +3,7 @@ import Quickshell
 import Quickshell.Io
 import qs.Commons
 import qs.Ui
-import "Model.js" as Model
+import "models/ClockModel.js" as ClockModel
 
 // Omatoki — bar widget: keeps every omarchy.clock behaviour
 // (format cycling, vertical, timezone picker, IPC) and hosts
@@ -20,7 +20,7 @@ BarWidget {
   readonly property string configuredAltFormat: vertical
     ? setting("verticalFormatAlt", "dd\nMMM\n'W'ww\n''yy")
     : setting("formatAlt", "d MMMM 'W'ww yyyy")
-  readonly property var formatRing: Model.clockFormatRing(configuredFormat, configuredAltFormat, Model.clockFormats(vertical))
+  readonly property var formatRing: ClockModel.clockFormatRing(configuredFormat, configuredAltFormat, ClockModel.clockFormats(vertical))
   readonly property string activeFormat: configuredFormat
   readonly property string displayText: formatted(displayDate)
   readonly property var verticalLines: displayText.split("\n")
@@ -31,7 +31,7 @@ BarWidget {
   }
   function cycleFormat() {
     var cur = String(configuredFormat)
-    var nxt = Model.nextClockFormat(formatRing, cur)
+    var nxt = ClockModel.nextClockFormat(formatRing, cur)
     if (nxt === "" || nxt === cur) return
     var entry = { id: root.moduleName }
     for (var k in root.settings) if (k !== "id") entry[k] = root.settings[k]
@@ -41,7 +41,7 @@ BarWidget {
       root.bar.shell.updateEntryInline(root.moduleName, entry)
   }
   function formatted(d) {
-    return Qt.formatDateTime(d, activeFormat.replace(/ww/g, Model.isoWeekLiteral(d.getFullYear(), d.getMonth(), d.getDate())))
+    return Qt.formatDateTime(d, activeFormat.replace(/ww/g, ClockModel.isoWeekLiteral(d.getFullYear(), d.getMonth(), d.getDate())))
   }
 
   // Panel contract for shell.summon/hide/toggle
