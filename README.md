@@ -31,9 +31,9 @@ omarchy plugin enable io.github.compourri.omatoki
 * Right-click the clock to cycle the bar format. Omatoki writes your choice to `shell.json`.
 * Middle-click the clock to open the timezone picker.
 * Press `W` or click the `W` header to switch the week start between Monday and Sunday.
-* Press `[` and `]` or scroll to change month. Press `{` and `}` to change year. Press `T` to return to today.
+* Press `[` and `]` to change month. Press `{` and `}` to change year. Press `T` to return to today.
 * Double-click the year bar to set your birth year and life expectancy. The life bar appears after you set a year. Double-click it to clear.
-* Click the location name to search for a city. Press Enter to save, Up and Down to pick a suggestion, and `×` to clear and return to automatic detection.
+* Click the location name to search for a city. Press Enter to save, Up and Down to pick a suggestion, and the clear button to return to automatic detection.
 
 ## Configure
 
