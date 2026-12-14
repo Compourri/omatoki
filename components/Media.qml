@@ -63,6 +63,7 @@ RowLayout {
     Text {
       Layout.fillWidth: true
       elide: Text.ElideRight
+      textFormat: Text.PlainText
       text: root.title !== "" ? root.title : "No media playing"
       color: root.title !== "" ? root.foreground : Theme.dim(root.foreground, 0.55)
       font.family: root.fontFamily
@@ -73,6 +74,7 @@ RowLayout {
     Text {
       Layout.fillWidth: true
       elide: Text.ElideRight
+      textFormat: Text.PlainText
       text: root.artist
       visible: text !== ""
       color: Theme.dim(root.foreground, 0.6)
