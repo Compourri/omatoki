@@ -75,8 +75,18 @@ function artworkRequest(rawUrl, roots) {
 
   var remote = /^https:\/\/([^\/?#]+)([^\s]*)$/i.exec(url)
   if (remote) {
-    var host = remote[1].replace(/^.*@/, "").replace(/:\d+$/, "")
-    if (isPrivateHost(host)) return unsupported
+    var authority = remote[1]
+    if (authority.indexOf("@") !== -1) return unsupported
+
+    var host = authority
+    if (host.indexOf(":") !== -1) {
+      var split = host.lastIndexOf(":")
+      var port = host.slice(split + 1)
+      if (!/^\d+$/.test(port) || port !== "443") return unsupported
+      host = host.slice(0, split)
+    }
+    if (!/^[A-Za-z0-9.-]+$/.test(host) || /^\.|\.$|\.\./.test(host)) return unsupported
+    if (/^[0-9.]+$/.test(host) || isPrivateHost(host)) return unsupported
     return { mode: "https", value: url }
   }
 

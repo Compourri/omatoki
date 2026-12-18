@@ -52,6 +52,10 @@ test("artwork requests accept only public HTTPS and allowed local paths", () => 
     mode: "https",
     value: "https://images.example.com/cover.jpg"
   })
+  assert.deepEqual(artworkRequest("https://images.example.com:443/cover.jpg"), {
+    mode: "https",
+    value: "https://images.example.com:443/cover.jpg"
+  })
   assert.deepEqual(artworkRequest("file:///home/george/Music/a.png"), {
     mode: "file",
     value: "/home/george/Music/a.png"
@@ -80,6 +84,10 @@ test("artwork requests reject unsafe destinations and malformed values", () => {
     "https://192.168.1.4/a.png",
     "https://[::1]/a.png",
     "https://[::ffff:127.0.0.1]/a.png",
+    "https://images.example.com:8443/a.png",
+    "https://1.2.3.4/a.png",
+    "https://example.com./a.png",
+    "https://user@example.com/a.png",
     "https://user:pass@10.0.0.5/a.png",
     "https://example.com/a\u0000.png",
     "x".repeat(2049)
