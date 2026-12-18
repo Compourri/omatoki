@@ -19,6 +19,7 @@ cp "$repo/preview/PreviewCard.qml" "$root/PreviewCard.qml"
 
 ln -s "$repo/components" "$root/components"
 ln -s "$repo/models" "$root/models"
+ln -s "$repo/scripts" "$root/scripts"
 ln -s "$repo/styles" "$root/styles"
 ln -s "$omarchy_shell/Commons" "$root/Commons"
 ln -s "$omarchy_shell/Ui" "$root/Ui"

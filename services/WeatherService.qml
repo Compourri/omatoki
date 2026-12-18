@@ -43,6 +43,11 @@ Item {
   property string geocodePending: ""
   property string geocodeActive: ""
 
+  readonly property string fetchScriptPath: localPath(Qt.resolvedUrl("../scripts/fetch-capped.sh"))
+  readonly property int forecastMaxBytes: 262144
+  readonly property int geocodeMaxBytes: 131072
+  readonly property int locationMaxBytes: 4096
+
   readonly property var current: normalized ? normalized.current : null
   readonly property var forecast: normalized ? normalized.forecast : []
   readonly property string status: {
@@ -59,6 +64,27 @@ Item {
 
   onUseImperialChanged: renormalize()
   onTodayKeyChanged: renormalize()
+
+  function localPath(url) {
+    var value = String(url)
+    if (value.indexOf("file://") === 0) value = value.slice(7)
+    return decodeURIComponent(value)
+  }
+
+  // Every network response is streamed through a hard byte cap before it
+  // reaches StdioCollector, then checked again before parsing or buffering.
+  function cappedCommand(timeout, maxBytes, url) {
+    return ["bash", fetchScriptPath, String(timeout), String(maxBytes), url]
+  }
+
+  function responseWithin(raw, maxBytes) {
+    var value = String(raw || "")
+    return value !== "" && value.length <= maxBytes
+  }
+
+  function plainObject(value) {
+    return !!value && typeof value === "object" && !Array.isArray(value)
+  }
 
   function renormalize() {
     if (report) normalized = WeatherModel.normalizeForecast(report, todayKey, useImperial)
@@ -110,7 +136,7 @@ Item {
   function resolveName() {
     if (!active || resolveProc.running) return
     loading = true
-    resolveProc.command = ["curl", "-fsS", "--max-time", "5", WeatherModel.geocodingUrl(effectiveLocation.name)]
+    resolveProc.command = cappedCommand(5, geocodeMaxBytes, WeatherModel.geocodingUrl(effectiveLocation.name))
     resolveProc.running = true
   }
 
@@ -125,7 +151,7 @@ Item {
     var url = WeatherModel.forecastUrl(latitude, longitude)
     if (url === "") return
     loading = true
-    forecastProc.command = ["curl", "-fsS", "--max-time", "8", url]
+    forecastProc.command = cappedCommand(8, forecastMaxBytes, url)
     forecastProc.running = true
   }
 
@@ -162,7 +188,7 @@ Item {
   function startGeocode() {
     if (geocodeProc.running || geocodePending.length < 2) return
     geocodeActive = geocodePending
-    geocodeProc.command = ["curl", "-fsS", "--max-time", "5", WeatherModel.geocodingUrl(geocodeActive)]
+    geocodeProc.command = cappedCommand(5, geocodeMaxBytes, WeatherModel.geocodingUrl(geocodeActive))
     geocodeProc.running = true
   }
 
@@ -200,12 +226,18 @@ Item {
 
   Process {
     id: locationProc
-    command: ["curl", "-fsS", "--max-time", "4", "https://geo.omarchy.org/"]
+    command: cappedCommand(4, locationMaxBytes, "https://geo.omarchy.org/")
     stdout: StdioCollector {
       waitForEnd: true
       onStreamFinished: {
         root.detecting = false
-        var detected = WeatherModel.parseGeoLocation(text)
+        var raw = String(text || "").trim()
+        if (!root.responseWithin(raw, root.locationMaxBytes)) {
+          if (root.effectiveLocation.latitude === null) root.error = "Location unavailable"
+          else root.refresh()
+          return
+        }
+        var detected = WeatherModel.parseGeoLocation(raw)
         if (!WeatherModel.isAutoLocation(detected)) {
           root.detectedLocation = detected
           root.error = ""
@@ -232,13 +264,18 @@ Item {
       waitForEnd: true
       onStreamFinished: {
         var raw = String(text || "").trim()
-        if (raw === "") {
+        if (!root.responseWithin(raw, root.forecastMaxBytes)) {
           root.error = "Weather unavailable"
           root.scheduleRetry()
           return
         }
         try {
           var parsed = JSON.parse(raw)
+          if (!root.plainObject(parsed)) {
+            root.error = "Weather unavailable"
+            root.scheduleRetry()
+            return
+          }
           root.report = parsed
           root.normalized = WeatherModel.normalizeForecast(parsed, root.todayKey, root.useImperial)
           root.loading = false
@@ -282,7 +319,17 @@ Item {
     stdout: StdioCollector {
       waitForEnd: true
       onStreamFinished: {
-        root.suggestions = WeatherModel.parseGeocodingResults(text)
+        var raw = String(text || "").trim()
+        var parsed = null
+        if (root.responseWithin(raw, root.geocodeMaxBytes)) {
+          try {
+            parsed = JSON.parse(raw)
+          } catch (error) {
+            parsed = null
+          }
+        }
+        if (root.plainObject(parsed)) root.suggestions = WeatherModel.parseGeocodingResults(raw)
+        else root.suggestions = []
         if (root.geocodePending !== root.geocodeActive && root.geocodePending.length >= 2) {
           Qt.callLater(root.startGeocode)
         }
@@ -295,7 +342,16 @@ Item {
     stdout: StdioCollector {
       waitForEnd: true
       onStreamFinished: {
-        var results = WeatherModel.parseGeocodingResults(text)
+        var raw = String(text || "").trim()
+        var parsed = null
+        if (root.responseWithin(raw, root.geocodeMaxBytes)) {
+          try {
+            parsed = JSON.parse(raw)
+          } catch (error) {
+            parsed = null
+          }
+        }
+        var results = root.plainObject(parsed) ? WeatherModel.parseGeocodingResults(raw) : []
         if (results.length > 0) {
           root.fetchForecast(results[0].latitude, results[0].longitude)
         } else {

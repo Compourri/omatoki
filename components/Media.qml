@@ -24,6 +24,11 @@ RowLayout {
   signal toggleRequested()
   signal nextRequested()
 
+  ArtworkLoader {
+    id: artworkLoader
+    sourceUrl: root.artUrl
+  }
+
   spacing: Theme.gap
 
   Rectangle {
@@ -40,15 +45,17 @@ RowLayout {
       anchors.fill: parent
       anchors.margins: Style.space(2)
       fillMode: Image.PreserveAspectCrop
-      source: root.artUrl
-      visible: root.artUrl !== "" && status !== Image.Error
+      source: artworkLoader.localUrl
+      sourceSize.width: 256
+      sourceSize.height: 256
+      visible: artworkLoader.localUrl !== "" && status !== Image.Error
       asynchronous: true
-      cache: true
+      cache: false
     }
 
     Text {
       anchors.centerIn: parent
-      visible: root.artUrl === "" || artwork.status === Image.Error
+      visible: artworkLoader.localUrl === "" || artwork.status === Image.Error
       text: "󰝚"
       color: Theme.dim(root.foreground, 0.6)
       font.family: root.fontFamily

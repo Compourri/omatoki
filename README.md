@@ -53,6 +53,8 @@ Edit the entry in `~/.config/omarchy/shell.json`:
 
 Omatoki stores the weather location in `~/.local/state/omarchy/settings/weather.json` and shares it with `omarchy.weather`. If you clear the location, it detects your city from your IP address through `geo.omarchy.org`; forecast data comes from Open-Meteo and is only fetched while the panel is open.
 
+Player artwork is limited to public HTTPS URLs or local files under the XDG cache, data, music, picture, and runtime directories plus `/tmp`. It is copied through a 1 MiB byte cap and decoded at no more than 256×256 pixels; unsupported sources show a placeholder instead.
+
 ## Remove
 
 ```sh

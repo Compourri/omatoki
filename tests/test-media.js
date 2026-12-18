@@ -41,3 +41,50 @@ test("track fields tolerate missing players and properties", () => {
   assert.equal(Media.canToggle(player({ canPlay: true })), true)
   assert.equal(Media.canToggle(player({})), false)
 })
+
+const artworkRoots = ["/tmp", "/home/george/Music"]
+function artworkRequest(value) {
+  return Media.artworkRequest(value, artworkRoots)
+}
+
+test("artwork requests accept only public HTTPS and allowed local paths", () => {
+  assert.deepEqual(artworkRequest("https://images.example.com/cover.jpg"), {
+    mode: "https",
+    value: "https://images.example.com/cover.jpg"
+  })
+  assert.deepEqual(artworkRequest("file:///home/george/Music/a.png"), {
+    mode: "file",
+    value: "/home/george/Music/a.png"
+  })
+  assert.deepEqual(artworkRequest("file://localhost/tmp/a.png"), {
+    mode: "file",
+    value: "/tmp/a.png"
+  })
+  assert.deepEqual(artworkRequest("file:///home/george/Music/a%20b.png"), {
+    mode: "file",
+    value: "/home/george/Music/a b.png"
+  })
+})
+
+test("artwork requests reject unsafe destinations and malformed values", () => {
+  const rejected = [
+    "",
+    "http://images.example.com/a.png",
+    "file:///etc/passwd",
+    "file:///home/george/../secret.png",
+    "file:///tmp/%ZZ",
+    "data:image/png;base64,AAAA",
+    "image://provider/cover",
+    "https://127.0.0.1/a.png",
+    "https://localhost/a.png",
+    "https://192.168.1.4/a.png",
+    "https://[::1]/a.png",
+    "https://[::ffff:127.0.0.1]/a.png",
+    "https://user:pass@10.0.0.5/a.png",
+    "https://example.com/a\u0000.png",
+    "x".repeat(2049)
+  ]
+  rejected.forEach(value => {
+    assert.deepEqual(artworkRequest(value), { mode: "", value: "" })
+  })
+})
